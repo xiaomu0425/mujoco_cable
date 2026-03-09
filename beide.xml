@@ -1,0 +1,148 @@
+<mujoco model="arm_cable_scene">
+
+  <!-- Rope plugin -->
+  <extension>
+    <plugin plugin="mujoco.elasticity.cable"/>
+  </extension>
+
+  <!-- ===== DEFAULT CLASSES FROM IIWA ===== -->
+  <default>
+    <default class="iiwa">
+      <material specular="0.5" shininess="0.25"/>
+      <joint axis="0 0 1"/>
+      <site size="0.001" rgba="1 0 0 1" group="4"/>
+
+      <default class="joint1">
+        <joint range="-2.96706 2.96706"/>
+        <general ctrlrange="-2.96706 2.96706"/>
+        <default class="joint2">
+          <joint range="-2.0944 2.0944"/>
+          <general ctrlrange="-2.0944 2.0944"/>
+        </default>
+      </default>
+
+      <default class="joint3">
+        <joint range="-3.05433 3.05433"/>
+        <general ctrlrange="-3.05433 3.05433"/>
+      </default>
+
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" material="gray"/>
+      </default>
+
+      <default class="collision">
+        <geom group="3"/>
+      </default>
+
+    </default>
+  </default>
+
+  <!-- ===== ASSETS (IIWA meshes + materials) ===== -->
+  <asset>
+    <material name="gray" rgba="0.4 0.4 0.4 1"/>
+    <material name="light_gray" rgba="0.6 0.6 0.6 1"/>
+    <material name="black" rgba="0 0 0 1"/>
+    <material name="orange" rgba="1 0.423529 0.0392157 1"/>
+
+    <mesh file="assets/link_0.obj"/>
+    <mesh file="assets/link_1.obj"/>
+    <mesh file="assets/link_2_orange.obj"/>
+    <mesh file="assets/link_2_grey.obj"/>
+    <mesh file="assets/link_3.obj"/>
+    <mesh file="assets/band.obj"/>
+    <mesh file="assets/kuka.obj"/>
+    <mesh file="assets/link_4_orange.obj"/>
+    <mesh file="assets/link_4_grey.obj"/>
+    <mesh file="assets/link_5.obj"/>
+    <mesh file="assets/link_6_orange.obj"/>
+    <mesh file="assets/link_6_grey.obj"/>
+    <mesh file="assets/link_7.obj"/>
+  </asset>
+
+  <!-- ===== SCENE (ground + camera) ===== -->
+  <visual>
+    <map znear="0.01" zfar="50"/>
+    <global elevation="-20"/>
+  </visual>
+
+  <worldbody>
+
+    <!-- ground -->
+    <geom name="floor" type="plane" size="3 3 0.05" rgba="0.8 0.8 0.8 1"/>
+
+    <!-- ===== IIWA ROBOT ===== -->
+    <body name="iiwa_base" pos="0 0 0">
+      <geom class="visual" mesh="link_0"/>
+
+      <body name="link1" pos="0 0 0.1575">
+        <joint name="joint1" class="joint1"/>
+        <geom class="visual" mesh="link_1"/>
+
+        <body name="link2" pos="0 0 0.2025">
+          <joint name="joint2" class="joint2"/>
+          <geom class="visual" material="orange" mesh="link_2_orange"/>
+
+          <body name="link3" pos="0 0.2045 0">
+            <joint name="joint3" class="joint3"/>
+            <geom class="visual" mesh="link_3"/>
+
+            <body name="link4" pos="0 0 0.2155">
+              <joint name="joint4" class="joint2"/>
+              <geom class="visual" mesh="link_4_grey"/>
+
+              <body name="link5" pos="0 0.1845 0">
+                <joint name="joint5" class="joint1"/>
+                <geom class="visual" mesh="link_5"/>
+
+                <body name="link6" pos="0 0 0.2155">
+                  <joint name="joint6" class="joint2"/>
+                  <geom class="visual" mesh="link_6_grey"/>
+
+                  <body name="link7" pos="0 0.081 0">
+                    <joint name="joint7" class="joint3"/>
+                    <geom class="visual" mesh="link_7"/>
+                    <site name="attachment_site" pos="0 0 0.045"/>
+                  </body>
+
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <!-- ===== ROPE (prefix to avoid conflicts) ===== -->
+    <composite prefix="rope_" type="cable" curve="s"
+               count="41 1 1" size="1"
+               offset="-.3 0 .6" initial="none">
+
+      <plugin plugin="mujoco.elasticity.cable">
+        <config key="twist" value="1e7"/>
+        <config key="bend" value="4e6"/>
+        <config key="vmax" value="0.05"/>
+      </plugin>
+
+      <joint kind="main" damping=".015"/>
+      <geom type="capsule" size=".005" rgba=".8 .2 .1 1"/>
+    </composite>
+
+    <!-- ===== rope right end slider ===== -->
+    <body name="slider" pos=".7 0 .6">
+      <joint type="slide" axis="1 0 0" damping=".1"/>
+      <geom size=".01"/>
+    </body>
+
+  </worldbody>
+
+  <!-- connect rope end -->
+  <equality>
+    <connect body1="rope_B_last" body2="slider" anchor=".025 0 0"/>
+  </equality>
+
+  <actuator>
+    <motor site="rope_S_last" gear="0 0 0 1 0 0" ctrlrange="-.03 .03"/>
+  </actuator>
+
+</mujoco>
+

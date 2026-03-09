@@ -1,0 +1,6 @@
+box position coordinaten 3 
+ee position coordinaten 6
+ee velocity 6 
+ee ext force 6  sim2real random force 
+actionspace time in force continue reward 
+ee position  
