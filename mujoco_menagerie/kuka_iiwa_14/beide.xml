@@ -1,0 +1,282 @@
+<mujoco model="iiwa14_cable_scene">
+  <!-- 基本设置 -->
+  <compiler angle="radian" meshdir="assets" autolimits="true"/>
+  <option integrator="implicitfast" timestep="0.002" gravity="0 0 -9.81"/>
+  <size memory="2M"/>
+
+  <!-- cable 插件 -->
+  <extension>
+    <plugin plugin="mujoco.elasticity.cable"/>
+  </extension>
+
+  <!-- 可视化 -->
+  <statistic center="0.2 0 0.2" extent="1.0"/>
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="-120" elevation="-20"/>
+  </visual>
+
+  <!-- default：iiwa -->
+  <default>
+    <default class="iiwa">
+      <material specular="0.5" shininess="0.25"/>
+      <joint axis="0 0 1"/>
+      <general gaintype="fixed" biastype="affine"
+               gainprm="2000" biasprm="0 -2000 -200"/>
+
+      <default class="joint1">
+        <joint range="-2.96706 2.96706"/>
+        <general ctrlrange="-2.96706 2.96706"/>
+        <default class="joint2">
+          <joint range="-2.0944 2.0944"/>
+          <general ctrlrange="-2.0944 2.0944"/>
+        </default>
+      </default>
+
+      <default class="joint3">
+        <joint range="-3.05433 3.05433"/>
+        <general ctrlrange="-3.05433 3.05433"/>
+      </default>
+
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" material="gray"/>
+      </default>
+
+      <default class="collision">
+        <geom group="3"/>
+      </default>
+
+      <site size="0.001" rgba="1 0 0 1" group="4"/>
+    </default>
+  </default>
+
+  <!-- asset：iiwa + 地面 -->
+  <asset>
+    <material class="iiwa" name="gray"       rgba="0.4 0.4 0.4 1"/>
+    <material class="iiwa" name="light_gray" rgba="0.6 0.6 0.6 1"/>
+    <material class="iiwa" name="black"      rgba="0   0   0   1"/>
+    <material class="iiwa" name="orange"     rgba="1 0.423529 0.0392157 1"/>
+
+    <texture type="skybox" builtin="gradient"
+             rgb1="0.3 0.5 0.7" rgb2="0 0 0"
+             width="512" height="3072"/>
+
+    <texture type="2d" name="groundplane" builtin="checker"
+             mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+             markrgb="0.8 0.8 0.8" width="300" height="300"/>
+
+    <material name="groundplane" texture="groundplane"
+              texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+
+    <!-- iiwa mesh -->
+    <mesh name="link_0"        file="link_0.obj"/>
+    <mesh name="link_1"        file="link_1.obj"/>
+    <mesh name="link_2_orange" file="link_2_orange.obj"/>
+    <mesh name="link_2_grey"   file="link_2_grey.obj"/>
+    <mesh name="link_3"        file="link_3.obj"/>
+    <mesh name="band"          file="band.obj"/>
+    <mesh name="kuka"          file="kuka.obj"/>
+    <mesh name="link_4_orange" file="link_4_orange.obj"/>
+    <mesh name="link_4_grey"   file="link_4_grey.obj"/>
+    <mesh name="link_5"        file="link_5.obj"/>
+    <mesh name="link_6_orange" file="link_6_orange.obj"/>
+    <mesh name="link_6_grey"   file="link_6_grey.obj"/>
+    <mesh name="link_7"        file="link_7.obj"/>
+  </asset>
+
+  <!-- ================= 世界 ================= -->
+  <worldbody>
+
+    <!-- 地面 + 光 -->
+    <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- ========== 完整 iiwa14 机械臂（原样） ========== -->
+    <body name="base" childclass="iiwa">
+      <inertial mass="5" pos="-0.1 0 0.07" diaginertia="0.05 0.06 0.03"/>
+      <geom class="visual" mesh="link_0"/>
+      <geom class="collision" size="0.12" pos="0 0 0.03"/>
+      <geom class="collision" size="0.08" pos="-0.08 0 0.103"/>
+      <geom class="collision" size="0.08" pos="-0.08 0 0.04"/>
+      <geom class="collision" size="0.1"  pos="0 0 0.14"/>
+
+      <body name="link1" pos="0 0 0.1575">
+        <inertial mass="5.76" pos="0 -0.03 0.12" diaginertia="0.0333 0.033 0.0123"/>
+        <joint name="joint1" class="joint1"/>
+        <geom class="visual" mesh="link_1"/>
+        <geom class="collision" size="0.08"  pos="0 0 -0.0005"/>
+        <geom class="collision" size="0.075" pos="0.01 -0.025 0.0425"/>
+        <geom class="collision" size="0.075" pos="-0.01 -0.025 0.0425"/>
+        <geom class="collision" size="0.07"  pos="0.01 -0.045 0.1025"/>
+        <geom class="collision" size="0.07"  pos="-0.01 -0.045 0.1025"/>
+
+        <body name="link2" pos="0 0 0.2025" quat="0 0 1 1">
+          <inertial mass="6.35" pos="0.0003 0.059 0.042"
+                    diaginertia="0.0305 0.0304 0.011" quat="0 0 1 1"/>
+          <joint name="joint2" class="joint2"/>
+          <geom class="visual" material="orange" mesh="link_2_orange"/>
+          <geom class="visual" mesh="link_2_grey"/>
+          <geom class="collision" size="0.095" pos="0 0 -0.01"/>
+          <geom class="collision" size="0.09"  pos="0 0 0.045"/>
+          <geom class="collision" size="0.07"  pos="-0.01 0.04 0.054"/>
+          <geom class="collision" size="0.065" pos="-0.01 0.09 0.04"/>
+          <geom class="collision" size="0.065" pos="-0.01 0.13 0.02"/>
+          <geom class="collision" size="0.07"  pos="0.01 0.04 0.054"/>
+          <geom class="collision" size="0.065" pos="0.01 0.09 0.04"/>
+          <geom class="collision" size="0.065" pos="0.01 0.13 0.02"/>
+          <geom class="collision" size="0.075" pos="0 0.18 0"/>
+
+          <body name="link3" pos="0 0.2045 0" quat="0 0 1 1">
+            <inertial mass="3.5" pos="0 0.03 0.13"
+                      diaginertia="0.025 0.0238 0.0076"/>
+            <joint name="joint3" class="joint1"/>
+            <geom class="visual" mesh="link_3"/>
+            <geom class="visual" material="light_gray" mesh="band"/>
+            <geom class="visual" material="black"      mesh="kuka"/>
+            <geom class="collision" size="0.075" pos="0 0 0.0355"/>
+            <geom class="collision" size="0.06"  pos="0.01 0.023 0.0855"/>
+            <geom class="collision" size="0.055" pos="0.01 0.048 0.1255"/>
+            <geom class="collision" size="0.06"  pos="0.01 0.056 0.1755"/>
+            <geom class="collision" size="0.06"  pos="-0.01 0.023 0.0855"/>
+            <geom class="collision" size="0.055" pos="-0.01 0.048 0.1255"/>
+            <geom class="collision" size="0.06"  pos="-0.01 0.056 0.1755"/>
+            <geom class="collision" size="0.075" pos="0 0.045 0.2155"/>
+            <geom class="collision" size="0.075" pos="0 0 0.2155"/>
+
+            <body name="link4" pos="0 0 0.2155" quat="1 1 0 0">
+              <inertial mass="3.5" pos="0 0.067 0.034"
+                        diaginertia="0.017 0.0164 0.006" quat="1 1 0 0"/>
+              <joint name="joint4" class="joint2"/>
+              <geom class="visual" material="orange" mesh="link_4_orange"/>
+              <geom class="visual" mesh="link_4_grey"/>
+              <geom class="collision" size="0.078" pos="0 0.01 0.046"/>
+              <geom class="collision" size="0.06"  pos="0.01 0.06 0.052"/>
+              <geom class="collision" size="0.065" pos="0.01 0.12 0.034"/>
+              <geom class="collision" size="0.06"  pos="-0.01 0.06 0.052"/>
+              <geom class="collision" size="0.065" pos="-0.01 0.12 0.034"/>
+              <geom class="collision" size="0.075" pos="0 0.184 0"/>
+
+              <body name="link5" pos="0 0.1845 0" quat="0 0 1 1">
+                <inertial mass="3.5" pos="0.0001 0.021 0.076"
+                          diaginertia="0.01 0.0087 0.00449"/>
+                <joint name="joint5" class="joint1"/>
+                <geom class="visual" mesh="link_5"/>
+                <geom class="visual" material="light_gray" mesh="band"/>
+                <geom class="visual" material="black"      mesh="kuka"/>
+                <geom class="collision" size="0.075" pos="0 0 0.0335"/>
+                <geom class="collision" size="0.05"  pos="-0.012 0.031 0.0755"/>
+                <geom class="collision" size="0.05"  pos="0.012 0.031 0.0755"/>
+                <geom class="collision" size="0.04"  pos="-0.012 0.06 0.1155"/>
+                <geom class="collision" size="0.04"  pos="0.012 0.06 0.1155"/>
+                <geom class="collision" size="0.04"  pos="-0.01 0.065 0.1655"/>
+                <geom class="collision" size="0.04"  pos="0.01 0.065 0.1655"/>
+                <geom class="collision" size="0.035" pos="-0.012 0.065 0.1855"/>
+                <geom class="collision" size="0.035" pos="0.012 0.065 0.1855"/>
+
+                <body name="link6" pos="0 0 0.2155" quat="1 1 0 0">
+                  <inertial mass="1.8" pos="0 0.0006 0.0004"
+                            diaginertia="0.0049 0.0047 0.0036" quat="1 1 0 0"/>
+                  <joint name="joint6" class="joint2"/>
+                  <geom class="visual" material="orange" mesh="link_6_orange"/>
+                  <geom class="visual" mesh="link_6_grey"/>
+                  <geom class="collision" size="0.055" pos="0 0 -0.059"/>
+                  <geom class="collision" size="0.065" pos="0 -0.03 0.011"/>
+                  <geom class="collision" size="0.08"/>
+
+                  <!-- 末端 link7：这里加 ee_tip site -->
+                  <body name="link7" pos="0 0.081 0" quat="0 0 1 1">
+                    <inertial mass="1.2" pos="0 0 0.02"
+                              diaginertia="0.001 0.001 0.001"/>
+                    <joint name="joint7" class="joint3"/>
+                    <geom class="visual" mesh="link_7"/>
+                    <geom class="collision" size="0.06" pos="0 0 0.001"/>
+                    <!-- 机械臂末端的“挂点” -->
+                    <site name="ee_tip" pos="0 0 0.017" size="0.005" rgba="1 0 0 1"/>
+                  </body>
+
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <!-- ==================== cable ==================== -->
+    <!-- 修改1：initial 从 none 改成 ball，让首端可以自由跟随刚体 -->
+    <composite type="cable" curve="s"
+               count="41 1 1" size="1.36"
+               offset="0.05 0.0 0.5"
+               initial="free">
+      <plugin plugin="mujoco.elasticity.cable">
+        <!--Units in Pa-->
+        <config key="twist" value="5e6"/>
+        <config key="bend"  value="4e8"/>
+        <config key="vmax"  value="0.03"/>
+      </plugin>
+      <joint kind="main" damping="10.0"/>
+      <geom type="capsule" size=".005" 
+           density="3000" 
+           rgba=".8 .2 .1 1" condim="1"/>
+      <!-- 自动生成 B_0..B_40, S_0..S_40, 以及 S_first/S_last -->
+    </composite>
+
+    <!-- ===== 在机器人前面放一个可以自由运动的小箱子 ===== -->
+    <body name="box" pos="0.7 0 0.05">
+      <joint type="free"/>
+      <geom name="box_geom"
+            type="box"
+            size="0.15 0.15 0.15"
+             mass="1.0"                   
+        friction="0.1 0.005 0.0001" 
+            rgba="0.2 0.6 0.2 1"/>
+
+      <!-- 修改2：箱子前表面的挂点（朝向机器人，沿 -x 方向） -->
+      <site name="box_front"
+            pos="-0.16 0 0"
+            size="0.01"
+            rgba="0 0 1 1"/>
+    </body>
+
+  </worldbody>
+
+  <!-- 接触排除（原样） -->
+  <contact>
+    <exclude body1="base"  body2="link1"/>
+    <exclude body1="base"  body2="link2"/>
+    <exclude body1="base"  body2="link3"/>
+    <exclude body1="link1" body2="link3"/>
+    <exclude body1="link3" body2="link5"/>
+    <exclude body1="link4" body2="link7"/>
+    <exclude body1="link5" body2="link7"/>
+  </contact>
+
+  <!-- 修改3：用两个 connect，把绳子两端分别连到箱子和 ee_tip -->
+  <equality>
+    <!-- cable 首端 S_first 连到箱子前表面 -->
+    <connect site1="S_first" site2="box_front"/>
+    <!-- cable 末端 S_last 连到机械臂末端 -->
+    <connect site1="S_last" site2="ee_tip"/>
+  </equality>
+
+  <!-- 执行器 -->
+  <actuator>
+    <general name="actuator1" joint="joint1" class="joint1"/>
+    <general name="actuator2" joint="joint2" class="joint2"/>
+    <general name="actuator3" joint="joint3" class="joint1"/>
+    <general name="actuator4" joint="joint4" class="joint2"/>
+    <general name="actuator5" joint="joint5" class="joint1"/>
+    <general name="actuator6" joint="joint6" class="joint2"/>
+    <general name="actuator7" joint="joint7" class="joint3"/>
+  </actuator>
+
+  <!-- keyframe -->
+  <keyframe>
+    <key name="home" qpos="0 0.785398 0 -1.5708 0 0 0"
+                     ctrl="0 0.785398 0 -1.5708 0 0 0"/>
+  </keyframe>
+
+</mujoco>
+
+
